@@ -3,6 +3,7 @@ package br.com.lojajogos.api;
 import br.com.lojajogos.domain.ContaAcesso;
 import br.com.lojajogos.domain.Pessoa;
 import br.com.lojajogos.repository.ContaAcessoRepository;
+import br.com.lojajogos.repository.EventoSegurancaRepository;
 import br.com.lojajogos.repository.PessoaRepository;
 import br.com.lojajogos.repository.SessaoRefreshTokenRepository;
 import com.jayway.jsonpath.JsonPath;
@@ -48,6 +49,9 @@ class CicloTokenApiTest {
     private SessaoRefreshTokenRepository sessaoRepository;
 
     @Autowired
+    private EventoSegurancaRepository eventoRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -58,6 +62,7 @@ class CicloTokenApiTest {
 
     @AfterEach
     void limparCenario() {
+        eventoRepository.deleteAll();
         sessaoRepository.deleteAll();
         if (contaCriada != null) {
             contaRepository.deleteById(contaCriada.getId());

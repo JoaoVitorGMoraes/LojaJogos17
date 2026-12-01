@@ -78,7 +78,7 @@ class PersistenciaJpaTest {
 
         System.out.println("=== TOTAL: " + registros.size() + " ===");
 
-        assertEquals(36, registros.size());
+        assertEquals(39, registros.size());
     }
 
     @Test
