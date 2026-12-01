@@ -1,3 +1,4 @@
+
 package br.com.lojajogos.api.mapper;
 
 import br.com.lojajogos.domain.Desenvolvedora;
@@ -13,12 +14,13 @@ public class JogoMapper {
 
     public Jogo toEntity(JogoRequest request) {
         return new Jogo(
-            request.codigo(),
-            request.nome(),
-            request.saldoEstoque(),
-            request.valorUnitario(),
-            request.estoqueMinimo(),
-            LocalDate.now()
+                request.codigo(),
+                request.nome(),
+                "Sem descrição",
+                request.saldoEstoque(),
+                request.valorUnitario(),
+                request.estoqueMinimo(),
+                LocalDate.now()
         );
     }
 
@@ -26,19 +28,19 @@ public class JogoMapper {
         Desenvolvedora desenvolvedora = jogo.getDesenvolvedora();
 
         return new JogoResponse(
-            jogo.getId(),
-            jogo.getCodigo(),
-            jogo.getNome(),
-            jogo.getSaldoEstoque(),
-            jogo.getValorUnitario(),
-            jogo.getEstoqueMinimo(),
-            jogo.calcularValorEstoque(),
-            jogo.getDataCadastro(),
-            jogo.getStatus(),
-            jogo.getCategoria().getId(),
-            jogo.getCategoria().getNome(),
-            desenvolvedora == null ? null : desenvolvedora.getId(),
-            desenvolvedora == null ? null : desenvolvedora.getNome()
+                jogo.getId(),
+                jogo.getCodigo(),
+                jogo.getNome(),
+                jogo.getSaldoEstoque(),
+                jogo.getValorUnitario(),
+                jogo.getEstoqueMinimo(),
+                jogo.calcularValorEstoque(),
+                jogo.getDataCadastro(),
+                jogo.getStatus(),
+                jogo.getCategoria().getId(),
+                jogo.getCategoria().getNome(),
+                desenvolvedora == null ? null : desenvolvedora.getId(),
+                desenvolvedora == null ? null : desenvolvedora.getNome()
         );
     }
 }

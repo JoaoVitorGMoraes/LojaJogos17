@@ -33,12 +33,14 @@ class JogoServiceTest {
     @Test
     void deveCadastrarJogoComCategoria() {
         Categoria categoria = categoriaRepository.save(
-            new Categoria("Ação"));
+                new Categoria("Ação")
+        );
 
         Jogo cadastrado = jogoService.cadastrar(
-            novoJogo("TESTE-001"),
-            categoria.getId(),
-            null);
+                novoJogo("TESTE-001"),
+                categoria.getId(),
+                null
+        );
 
         assertNotNull(cadastrado.getId());
         assertEquals(categoria.getId(), cadastrado.getCategoria().getId());
@@ -46,11 +48,13 @@ class JogoServiceTest {
 
     private Jogo novoJogo(String codigo) {
         return new Jogo(
-            codigo,
-            "Jogo de teste",
-            BigDecimal.ZERO,
-            new BigDecimal("50.00"),
-            LocalDate.now()
+                codigo,
+                "Minecraft",
+                "Jogo de construção",
+                new BigDecimal("10.000"),
+                new BigDecimal("12.90"),
+                new BigDecimal("1.000"),
+                LocalDate.of(2026, 8, 20)
         );
     }
 }

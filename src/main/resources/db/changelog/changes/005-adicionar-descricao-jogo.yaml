@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-01-adicionar-descricao-jogo
+      author: curso-spring-2026
+      changes:
+        - addColumn:
+            tableName: jogo
+            columns:
+              - column:
+                  name: descricao
+                  type: VARCHAR(500)
+                  defaultValue: "Sem descrição"
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: jogo
+            columnName: descricao

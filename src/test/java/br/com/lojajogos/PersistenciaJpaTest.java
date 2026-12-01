@@ -29,11 +29,13 @@ class PersistenciaJpaTest {
         Categoria categoria = new Categoria("Ação");
 
         Jogo jogo = new Jogo(
-            "7891000000019",
-            "Elden Ring",
-            new BigDecimal("10.000"),
-            new BigDecimal("89.90"),
-            LocalDate.of(2026, 3, 10)
+                "7891000000019",
+                "Elden Ring",
+                "RPG de ação",
+                new BigDecimal("10.000"),
+                new BigDecimal("89.90"),
+                new BigDecimal("1.000"),
+                LocalDate.of(2026, 3, 10)
         );
 
         categoria.adicionarJogo(jogo);
@@ -49,21 +51,34 @@ class PersistenciaJpaTest {
         Jogo recuperado = entityManager.find(Jogo.class, jogoId);
 
         assertEquals(
-            "Ação",
-            recuperado.getCategoria().getNome()
+                "Ação",
+                recuperado.getCategoria().getNome()
         );
     }
 
+
     @Test
     @Transactional
-    void deveTerDezesseisChangeSetsRegistrados() {
-        Number quantidade = (Number) entityManager
-            .createNativeQuery(
-                "SELECT COUNT(*) FROM databasechangelog"
-            )
-            .getSingleResult();
+    void deveTerDezoitoChangeSetsRegistrados() {
+        var registros = entityManager.createNativeQuery("""
+            SELECT id, filename, exectype
+            FROM databasechangelog
+            ORDER BY orderexecuted
+            """)
+                .getResultList();
 
-        assertEquals(16, quantidade.intValue());
+        System.out.println("=== CHANGESETS REGISTRADOS ===");
+
+        for (Object registro : registros) {
+            Object[] colunas = (Object[]) registro;
+            System.out.println(
+                    colunas[0] + " | " + colunas[1] + " | " + colunas[2]
+            );
+        }
+
+        System.out.println("=== TOTAL: " + registros.size() + " ===");
+
+        assertEquals(18, registros.size());
     }
 
     @Test
@@ -72,11 +87,13 @@ class PersistenciaJpaTest {
         Categoria categoria = new Categoria("Ação");
 
         Jogo jogo = new Jogo(
-            "7891000000020",
-            "Cyberpunk 2077",
-            new BigDecimal("10.000"),
-            new BigDecimal("100.00"),
-            LocalDate.of(2026, 3, 10)
+                "7891000000020",
+                "Cyberpunk 2077",
+                "RPG de mundo aberto",
+                new BigDecimal("10.000"),
+                new BigDecimal("100.00"),
+                new BigDecimal("1.000"),
+                LocalDate.of(2026, 3, 10)
         );
 
         categoria.adicionarJogo(jogo);
@@ -86,19 +103,19 @@ class PersistenciaJpaTest {
         entityManager.flush();
 
         assertThrows(
-            PersistenceException.class,
-            () -> entityManager.createNativeQuery("""
-                INSERT INTO jogo
-                    (codigo, nome, saldo_estoque,
-                     valor_unitario, data_cadastro, status,
-                     categoria_id, estoque_minimo)
-                VALUES
-                    ('7891000000020', 'Outro jogo', 5.000,
-                     50.00, '2026-03-10', 'ATIVO',
-                     :categoriaId, 0)
-                """)
-                .setParameter("categoriaId", categoria.getId())
-                .executeUpdate()
+                PersistenceException.class,
+                () -> entityManager.createNativeQuery("""
+                        INSERT INTO jogo
+                            (codigo, nome, saldo_estoque,
+                             valor_unitario, data_cadastro, status,
+                             categoria_id, estoque_minimo)
+                        VALUES
+                            ('7891000000020', 'Outro jogo', 5.000,
+                             50.00, '2026-03-10', 'ATIVO',
+                             :categoriaId, 0)
+                        """)
+                        .setParameter("categoriaId", categoria.getId())
+                        .executeUpdate()
         );
     }
 
@@ -111,19 +128,19 @@ class PersistenciaJpaTest {
         entityManager.flush();
 
         assertThrows(
-            PersistenceException.class,
-            () -> entityManager.createNativeQuery("""
-                INSERT INTO jogo
-                    (codigo, nome, saldo_estoque,
-                     valor_unitario, data_cadastro, status,
-                     categoria_id, estoque_minimo)
-                VALUES
-                    ('7891000000021', 'Jogo inválido', -1.000,
-                     50.00, '2026-03-10', 'ATIVO',
-                     :categoriaId, 0)
-                """)
-                .setParameter("categoriaId", categoria.getId())
-                .executeUpdate()
+                PersistenceException.class,
+                () -> entityManager.createNativeQuery("""
+                        INSERT INTO jogo
+                            (codigo, nome, saldo_estoque,
+                             valor_unitario, data_cadastro, status,
+                             categoria_id, estoque_minimo)
+                        VALUES
+                            ('7891000000021', 'Jogo inválido', -1.000,
+                             50.00, '2026-03-10', 'ATIVO',
+                             :categoriaId, 0)
+                        """)
+                        .setParameter("categoriaId", categoria.getId())
+                        .executeUpdate()
         );
     }
 }

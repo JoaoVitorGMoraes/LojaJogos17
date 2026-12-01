@@ -1,13 +1,14 @@
+
 package br.com.lojajogos.domain;
 
 import jakarta.persistence.*;
 
 @Entity
 @Table(
-    name = "desenvolvedora",
-    uniqueConstraints = @UniqueConstraint(
-        name = "uk_desenvolvedora_cnpj",
-        columnNames = "cnpj"))
+        name = "desenvolvedora",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_desenvolvedora_cnpj",
+                columnNames = "cnpj"))
 public class Desenvolvedora {
 
     @Id
@@ -33,20 +34,34 @@ public class Desenvolvedora {
         this.status = Status.ATIVO;
     }
 
+    public void alterarNome(String novoNome) {
+        this.nome = validarTextoObrigatorio(novoNome);
+    }
+
+    public void alterarCnpj(String novoCnpj) {
+        this.cnpj = validarCnpj(novoCnpj);
+    }
+
+    public void ativar() {
+        this.status = Status.ATIVO;
+    }
+
+    public void inativar() {
+        this.status = Status.INATIVO;
+    }
+
     private String validarTextoObrigatorio(String texto) {
         if (texto == null || texto.isBlank()) {
             throw new IllegalArgumentException("Texto obrigatório");
         }
-
         return texto.trim();
     }
 
     private String validarCnpj(String cnpj) {
         if (cnpj == null || !cnpj.matches("\\d{14}")) {
             throw new IllegalArgumentException(
-                "CNPJ deve possuir 14 dígitos");
+                    "CNPJ deve possuir 14 dígitos");
         }
-
         return cnpj;
     }
 

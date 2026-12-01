@@ -1,14 +1,12 @@
-package domain;
 
-import br.com.lojajogos.domain.Jogo;
-import br.com.lojajogos.domain.Status;
+package br.com.lojajogos.domain;
+
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class JogoTest {
 
@@ -39,8 +37,9 @@ class JogoTest {
         jogo.retirarEstoque(new BigDecimal("1.000"));
 
         assertEquals(
-            0,
-            new BigDecimal("4.500").compareTo(jogo.getSaldoEstoque()));
+                0,
+                new BigDecimal("4.500").compareTo(jogo.getSaldoEstoque())
+        );
     }
 
     @Test
@@ -48,31 +47,77 @@ class JogoTest {
         Jogo jogo = novoJogo("3.000", "12.90");
 
         IllegalArgumentException excecao = assertThrows(
-            IllegalArgumentException.class,
-            () -> jogo.retirarEstoque(new BigDecimal("3.001")));
+                IllegalArgumentException.class,
+                () -> jogo.retirarEstoque(new BigDecimal("3.001"))
+        );
 
-        assertEquals(
-            "Saldo de estoque insuficiente",
-            excecao.getMessage());
+        assertEquals("Saldo de estoque insuficiente", excecao.getMessage());
     }
 
     @Test
     void naoDeveCriarJogoComCodigoEmBranco() {
         assertThrows(
-            IllegalArgumentException.class,
-            () -> new Jogo(
-                "  ",
-                "Minecraft",
-                BigDecimal.ZERO,
-                new BigDecimal("12.90"),
-                LocalDate.of(2026, 8, 20)));
+                IllegalArgumentException.class,
+                () -> new Jogo(
+                        "  ",
+                        "Minecraft",
+                        "Jogo de construção",
+                        BigDecimal.ZERO,
+                        new BigDecimal("12.90"),
+                        BigDecimal.ZERO,
+                        LocalDate.of(2026, 8, 20)
+                )
+        );
     }
 
     @Test
     void naoDeveCriarJogoComSaldoNegativo() {
         assertThrows(
-            IllegalArgumentException.class,
-            () -> novoJogo("-0.001", "12.90"));
+                IllegalArgumentException.class,
+                () -> novoJogo("-0.001", "12.90")
+        );
+    }
+
+    @Test
+    void deveAlterarNome() {
+        Jogo jogo = novoJogo("3.000", "12.90");
+
+        jogo.alterarNome("Minecraft Deluxe");
+
+        assertEquals("Minecraft Deluxe", jogo.getNome());
+    }
+
+    @Test
+    void deveAlterarDescricao() {
+        Jogo jogo = novoJogo("3.000", "12.90");
+
+        jogo.alterarDescricao("Edição especial");
+
+        assertEquals("Edição especial", jogo.getDescricao());
+    }
+
+    @Test
+    void deveAlterarValorUnitario() {
+        Jogo jogo = novoJogo("3.000", "12.90");
+
+        jogo.alterarValorUnitario(new BigDecimal("15.90"));
+
+        assertEquals(
+                0,
+                new BigDecimal("15.90").compareTo(jogo.getValorUnitario())
+        );
+    }
+
+    @Test
+    void deveAlterarEstoqueMinimo() {
+        Jogo jogo = novoJogo("3.000", "12.90");
+
+        jogo.alterarEstoqueMinimo(new BigDecimal("5.000"));
+
+        assertEquals(
+                0,
+                new BigDecimal("5.000").compareTo(jogo.getEstoqueMinimo())
+        );
     }
 
     @Test
@@ -88,10 +133,13 @@ class JogoTest {
 
     private Jogo novoJogo(String saldo, String valorUnitario) {
         return new Jogo(
-            "7890000000001",
-            "Minecraft",
-            new BigDecimal(saldo),
-            new BigDecimal(valorUnitario),
-            LocalDate.of(2026, 8, 20));
+                "7890000000001",
+                "Minecraft",
+                "Jogo de construção",
+                new BigDecimal(saldo),
+                new BigDecimal(valorUnitario),
+                new BigDecimal("1.000"),
+                LocalDate.of(2026, 8, 20)
+        );
     }
 }

@@ -1,72 +1,81 @@
 package br.com.lojajogos.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
-    public ResponseEntity<ApiError> handleNotFound(
-        RecursoNaoEncontradoException exception,
-        HttpServletRequest request) {
-
-        ApiError error = new ApiError(
-            Instant.now(),
-            HttpStatus.NOT_FOUND.value(),
-            "Not Found",
-            exception.getMessage(),
-            request.getRequestURI(),
-            Map.of());
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    public ResponseEntity<ApiError> tratarNaoEncontrado(
+            RecursoNaoEncontradoException exception,
+            HttpServletRequest request) {
+        return resposta(HttpStatus.NOT_FOUND, exception.getMessage(), request, Map.of());
     }
 
-    @ExceptionHandler(RecursoDuplicadoException.class)
-    public ResponseEntity<ApiError> handleConflict(
-        RecursoDuplicadoException exception,
-        HttpServletRequest request) {
-
-        ApiError error = new ApiError(
-            Instant.now(),
-            HttpStatus.CONFLICT.value(),
-            "Conflict",
-            exception.getMessage(),
-            request.getRequestURI(),
-            Map.of());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    @ExceptionHandler({RecursoDuplicadoException.class, RecursoEmUsoException.class,
+            DataIntegrityViolationException.class})
+    public ResponseEntity<ApiError> tratarConflito(
+            RuntimeException exception,
+            HttpServletRequest request) {
+        // Mensagens de regra são conhecidas; erros do banco não são expostos ao cliente.
+        String mensagem = exception instanceof RecursoDuplicadoException
+                || exception instanceof RecursoEmUsoException
+                ? exception.getMessage()
+                : "A operação viola uma regra de integridade";
+        return resposta(HttpStatus.CONFLICT, mensagem, request, Map.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleValidation(
-        MethodArgumentNotValidException exception,
-        HttpServletRequest request) {
+    public ResponseEntity<ApiError> tratarValidacao(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                campos.putIfAbsent(error.getField(), error.getDefaultMessage()));
+        return resposta(
+                HttpStatus.BAD_REQUEST,
+                "Um ou mais campos são inválidos",
+                request,
+                campos);
+    }
 
-        Map<String, String> fields = exception.getBindingResult()
-            .getFieldErrors()
-            .stream()
-            .collect(Collectors.toMap(
-                error -> error.getField(),
-                error -> error.getDefaultMessage(),
-                (first, second) -> first));
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> tratarJsonInvalido(
+            HttpMessageNotReadableException exception,
+            HttpServletRequest request) {
+        return resposta(HttpStatus.BAD_REQUEST, "JSON ausente ou inválido", request, Map.of());
+    }
 
-        ApiError error = new ApiError(
-            Instant.now(),
-            HttpStatus.BAD_REQUEST.value(),
-            "Bad Request",
-            "Um ou mais campos são inválidos",
-            request.getRequestURI(),
-            fields);
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> tratarRegraInvalida(
+            IllegalArgumentException exception,
+            HttpServletRequest request) {
+        return resposta(HttpStatus.BAD_REQUEST, exception.getMessage(), request, Map.of());
+    }
 
-        return ResponseEntity.badRequest().body(error);
+    private ResponseEntity<ApiError> resposta(
+            HttpStatus status,
+            String mensagem,
+            HttpServletRequest request,
+            Map<String, String> campos) {
+        ApiError erro = new ApiError(
+                Instant.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                mensagem,
+                request.getRequestURI(),
+                campos);
+        return ResponseEntity.status(status).body(erro);
     }
 }
