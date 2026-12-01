@@ -59,7 +59,7 @@ class PersistenciaJpaTest {
 
     @Test
     @Transactional
-    void deveTerDezoitoChangeSetsRegistrados() {
+    void deveTerTodosOsChangeSetsRegistrados() {
         var registros = entityManager.createNativeQuery("""
             SELECT id, filename, exectype
             FROM databasechangelog
@@ -78,7 +78,7 @@ class PersistenciaJpaTest {
 
         System.out.println("=== TOTAL: " + registros.size() + " ===");
 
-        assertEquals(18, registros.size());
+        assertEquals(31, registros.size());
     }
 
     @Test

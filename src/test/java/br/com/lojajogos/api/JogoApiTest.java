@@ -48,7 +48,7 @@ class JogoApiTest {
     void deveCadastrarJogoERetornar201() throws Exception {
         Categoria categoria = categoriaRepository.save(new Categoria("Categoria API"));
         Desenvolvedora desenvolvedora = desenvolvedoraRepository.save(
-                new Desenvolvedora("Desenvolvedora API", "22222222000192"));
+                new Desenvolvedora("Desenvolvedora API", "11222333000181"));
 
         String json = """
                 {

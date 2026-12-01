@@ -10,3 +10,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-unique-nome-categoria.yaml
   - include:
       file: db/changelog/changes/005-adicionar-descricao-jogo.yaml
+  - include:
+      file: db/changelog/changes/006-pessoas-clientes-vendas.yaml

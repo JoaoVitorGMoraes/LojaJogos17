@@ -58,9 +58,8 @@ public class Desenvolvedora {
     }
 
     private String validarCnpj(String cnpj) {
-        if (cnpj == null || !cnpj.matches("\\d{14}")) {
-            throw new IllegalArgumentException(
-                    "CNPJ deve possuir 14 dígitos");
+        if (!DocumentoFiscal.cnpjValido(cnpj)) {
+            throw new IllegalArgumentException("CNPJ inválido");
         }
         return cnpj;
     }
