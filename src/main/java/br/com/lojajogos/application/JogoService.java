@@ -10,6 +10,8 @@ import br.com.lojajogos.exception.RecursoNaoEncontradoException;
 import br.com.lojajogos.repository.CategoriaRepository;
 import br.com.lojajogos.repository.DesenvolvedoraRepository;
 import br.com.lojajogos.repository.JogoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,15 +28,18 @@ public class JogoService {
     private final JogoRepository jogoRepository;
     private final CategoriaRepository categoriaRepository;
     private final DesenvolvedoraRepository desenvolvedoraRepository;
+    private final EntityManager entityManager;
 
     public JogoService(
             JogoRepository jogoRepository,
             CategoriaRepository categoriaRepository,
-            DesenvolvedoraRepository desenvolvedoraRepository
+            DesenvolvedoraRepository desenvolvedoraRepository,
+            EntityManager entityManager
     ) {
         this.jogoRepository = jogoRepository;
         this.categoriaRepository = categoriaRepository;
         this.desenvolvedoraRepository = desenvolvedoraRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -160,6 +165,8 @@ public class JogoService {
     @Transactional
     public Jogo receberEstoque(Long id, BigDecimal quantidade) {
         Jogo jogo = buscarPorId(id);
+        // SELECT ... FOR UPDATE: relê o saldo atual e bloqueia a linha até o commit
+        entityManager.refresh(jogo, LockModeType.PESSIMISTIC_WRITE);
         jogo.receberEstoque(quantidade);
         return jogo;
     }
@@ -167,6 +174,7 @@ public class JogoService {
     @Transactional
     public Jogo retirarEstoque(Long id, BigDecimal quantidade) {
         Jogo jogo = buscarPorId(id);
+        entityManager.refresh(jogo, LockModeType.PESSIMISTIC_WRITE);
         jogo.retirarEstoque(quantidade);
         return jogo;
     }

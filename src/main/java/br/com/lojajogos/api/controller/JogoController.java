@@ -151,7 +151,8 @@ public class JogoController {
         return mapper.toResponse(service.alterarStatus(id, request.status()));
     }
 
-    @Operation(summary = "Registrar entrada de estoque")
+    @Operation(summary = "Registrar entrada de estoque",
+            description = "Bloqueia o jogo e soma a quantidade ao saldo atual. Repetir a chamada repete o efeito.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Saldo atualizado"),
             @ApiResponse(responseCode = "400", description = "Quantidade inválida",
@@ -164,7 +165,8 @@ public class JogoController {
         return mapper.toResponse(service.receberEstoque(id, request.quantidade()));
     }
 
-    @Operation(summary = "Registrar saída de estoque")
+    @Operation(summary = "Registrar saída de estoque",
+            description = "Bloqueia o jogo e subtrai a quantidade sem permitir saldo negativo.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Saldo atualizado"),
             @ApiResponse(responseCode = "400", description = "Quantidade inválida ou saldo insuficiente",
