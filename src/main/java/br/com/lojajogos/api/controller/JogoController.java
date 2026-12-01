@@ -10,6 +10,14 @@ import br.com.lojajogos.api.mapper.JogoMapper;
 import br.com.lojajogos.application.JogoService;
 import br.com.lojajogos.domain.Jogo;
 import br.com.lojajogos.domain.Status;
+import br.com.lojajogos.exception.ApiError;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -27,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+@Tag(name = "Jogos", description = "Cadastro, consulta e movimentação de estoque de jogos")
 @RestController
 @RequestMapping("/api/jogos")
 public class JogoController {
@@ -39,6 +48,17 @@ public class JogoController {
         this.mapper = mapper;
     }
 
+    @Operation(summary = "Cadastrar jogo",
+            description = "Cria um jogo ativo associado a uma categoria e, opcionalmente, a uma desenvolvedora.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Jogo cadastrado"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Categoria ou desenvolvedora não encontrada",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Código já utilizado",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @PostMapping
     public ResponseEntity<JogoResponse> cadastrar(
             @Valid @RequestBody JogoRequest request) {
@@ -52,18 +72,41 @@ public class JogoController {
                 .body(mapper.toResponse(cadastrado));
     }
 
+    @Operation(summary = "Consultar jogo por ID",
+            description = "Retorna a representação completa usada na visualização e na tela de alteração.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Jogo encontrado"),
+            @ApiResponse(responseCode = "404", description = "Jogo não encontrado",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @GetMapping("/{id}")
-    public JogoResponse buscarPorId(@PathVariable Long id) {
+    public JogoResponse buscarPorId(
+            @Parameter(description = "Identificador do jogo", example = "1")
+            @PathVariable Long id) {
         return mapper.toResponse(service.buscarPorId(id));
     }
 
+    @Operation(summary = "Pesquisar jogos",
+            description = "Combina filtros opcionais e executa paginação e ordenação no banco de dados.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Pesquisa executada"),
+            @ApiResponse(responseCode = "400", description = "Paginação ou ordenação inválida",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @GetMapping
     public PaginaResponse<JogoResponse> pesquisar(
+            @Parameter(description = "Trecho da descrição", example = "corrida")
             @RequestParam(required = false) String descricao,
+            @Parameter(description = "Status exato do jogo", example = "ATIVO")
             @RequestParam(required = false) Status status,
+            @Parameter(description = "Identificador da categoria", example = "1")
             @RequestParam(required = false) Long categoriaId,
+            @Parameter(description = "Identificador da desenvolvedora", example = "1")
             @RequestParam(required = false) Long desenvolvedoraId,
+            @Parameter(description = "Quando verdadeiro, retorna jogos com saldo abaixo do mínimo",
+                    example = "true")
             @RequestParam(required = false) Boolean abaixoEstoqueMinimo,
+            @Parameter(description = "Parâmetros page, size e sort. A página começa em zero.")
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC)
             Pageable pageable) {
         return PaginaResponse.de(
@@ -77,6 +120,16 @@ public class JogoController {
                 mapper::toResponse);
     }
 
+    @Operation(summary = "Alterar jogo",
+            description = "Altera descrição, preço, estoque mínimo, categoria e desenvolvedora. "
+                    + "O saldo só muda pelos endpoints de estoque.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Jogo alterado"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Jogo, categoria ou desenvolvedora não encontrado",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @PutMapping("/{id}")
     public JogoResponse alterar(
             @PathVariable Long id,
@@ -90,6 +143,7 @@ public class JogoController {
                 request.desenvolvedoraId()));
     }
 
+    @Operation(summary = "Ativar ou inativar jogo")
     @PutMapping("/{id}/status")
     public JogoResponse alterarStatus(
             @PathVariable Long id,
@@ -97,6 +151,12 @@ public class JogoController {
         return mapper.toResponse(service.alterarStatus(id, request.status()));
     }
 
+    @Operation(summary = "Registrar entrada de estoque")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Saldo atualizado"),
+            @ApiResponse(responseCode = "400", description = "Quantidade inválida",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @PostMapping("/{id}/estoque/entradas")
     public JogoResponse receberEstoque(
             @PathVariable Long id,
@@ -104,6 +164,12 @@ public class JogoController {
         return mapper.toResponse(service.receberEstoque(id, request.quantidade()));
     }
 
+    @Operation(summary = "Registrar saída de estoque")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Saldo atualizado"),
+            @ApiResponse(responseCode = "400", description = "Quantidade inválida ou saldo insuficiente",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @PostMapping("/{id}/estoque/saidas")
     public JogoResponse retirarEstoque(
             @PathVariable Long id,
@@ -111,6 +177,14 @@ public class JogoController {
         return mapper.toResponse(service.retirarEstoque(id, request.quantidade()));
     }
 
+    @Operation(summary = "Excluir jogo")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Jogo excluído"),
+            @ApiResponse(responseCode = "404", description = "Jogo não encontrado",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Jogo referenciado por outros registros",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
         service.excluir(id);
