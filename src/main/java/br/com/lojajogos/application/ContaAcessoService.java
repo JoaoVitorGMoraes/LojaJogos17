@@ -4,15 +4,19 @@ import br.com.lojajogos.exception.RecursoNaoEncontradoException;
 import br.com.lojajogos.exception.RecursoDuplicadoException;
 
 import br.com.lojajogos.domain.ContaAcesso;
+import br.com.lojajogos.domain.PerfilAcesso;
 import br.com.lojajogos.domain.Pessoa;
 import br.com.lojajogos.domain.Status;
+import br.com.lojajogos.domain.StatusContaAcesso;
 import br.com.lojajogos.repository.ContaAcessoRepository;
 import br.com.lojajogos.repository.PessoaRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 
 @Service
 public class ContaAcessoService {
@@ -33,6 +37,7 @@ public class ContaAcessoService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ContaAcesso cadastrar(Long pessoaId, String login, String senhaAberta) {
         validarSenha(senhaAberta);
         if (repository.existsByLoginIgnoreCase(login)) {
@@ -69,6 +74,71 @@ public class ContaAcessoService {
             throw new IllegalArgumentException("Nova senha deve ser diferente da senha atual");
         }
         conta.alterarSenha(passwordEncoder.encode(novaSenha));
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ContaAcesso alterarPerfis(
+            Long contaId,
+            Set<PerfilAcesso> perfis,
+            String loginAdministrador) {
+        ContaAcesso conta = buscarDetalhada(contaId);
+        boolean removeAdministrador = conta.possuiPerfil(PerfilAcesso.ADMINISTRADOR)
+                && (perfis == null || !perfis.contains(PerfilAcesso.ADMINISTRADOR));
+
+        if (conta.getLogin().equalsIgnoreCase(loginAdministrador) && removeAdministrador) {
+            throw new IllegalArgumentException(
+                    "O administrador não pode remover o próprio perfil administrativo");
+        }
+        if (removeAdministrador && quantidadeAdministradoresAtivos() <= 1) {
+            throw new IllegalArgumentException(
+                    "O sistema deve manter ao menos um administrador ativo");
+        }
+
+        conta.substituirPerfis(perfis);
+        return conta;
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ContaAcesso alterarStatus(
+            Long contaId,
+            StatusContaAcesso status,
+            String loginAdministrador) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status é obrigatório");
+        }
+        ContaAcesso conta = buscarDetalhada(contaId);
+        if (conta.getLogin().equalsIgnoreCase(loginAdministrador)
+                && status == StatusContaAcesso.BLOQUEADA) {
+            throw new IllegalArgumentException(
+                    "O administrador não pode bloquear a própria conta");
+        }
+        if (conta.possuiPerfil(PerfilAcesso.ADMINISTRADOR)
+                && status == StatusContaAcesso.BLOQUEADA
+                && quantidadeAdministradoresAtivos() <= 1) {
+            throw new IllegalArgumentException(
+                    "O sistema deve manter ao menos um administrador ativo");
+        }
+
+        if (status == StatusContaAcesso.ATIVA) {
+            conta.ativar();
+        } else {
+            conta.bloquear();
+        }
+        return conta;
+    }
+
+    private ContaAcesso buscarDetalhada(Long id) {
+        return repository.findDetalhadaById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Conta de acesso não encontrada"));
+    }
+
+    private long quantidadeAdministradoresAtivos() {
+        return repository.countByPerfilAndStatus(
+                PerfilAcesso.ADMINISTRADOR,
+                StatusContaAcesso.ATIVA);
     }
 
     private void validarSenha(String senha) {

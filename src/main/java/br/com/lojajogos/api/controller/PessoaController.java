@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -46,7 +45,6 @@ public class PessoaController {
     }
 
     @Operation(summary = "Cadastrar pessoa")
-    @SecurityRequirements
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Pessoa cadastrada"),
             @ApiResponse(responseCode = "400", description = "CPF ou dados inválidos",

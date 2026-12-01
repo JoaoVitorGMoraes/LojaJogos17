@@ -44,7 +44,9 @@ class OpenApiDocumentationTest {
                 .andExpect(jsonPath("$.paths['/api/autenticacao/login'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/contas-acesso'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/contas-acesso/me'].get").exists())
-                .andExpect(jsonPath("$.paths['/api/contas-acesso/me/senha'].put").exists());
+                .andExpect(jsonPath("$.paths['/api/contas-acesso/me/senha'].put").exists())
+                .andExpect(jsonPath("$.paths['/api/contas-acesso/{id}/perfis'].put").exists())
+                .andExpect(jsonPath("$.paths['/api/contas-acesso/{id}/status'].put").exists());
 
         mockMvc.perform(get("/v3/api-docs.yaml"))
                 .andExpect(status().isOk());
