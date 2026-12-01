@@ -37,6 +37,14 @@ class OpenApiDocumentationTest {
                 .andExpect(jsonPath("$.paths['/api/jogos/{id}/estoque/entradas'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/jogos/{id}/estoque/saidas'].post").exists())
                 .andExpect(jsonPath("$.components.schemas.JogoResponse").exists())
-                .andExpect(jsonPath("$.components.schemas.ApiError").exists());
+                .andExpect(jsonPath("$.components.schemas.ApiError").exists())
+                .andExpect(jsonPath("$.components.securitySchemes.basicAuth.type").value("http"))
+                .andExpect(jsonPath("$.components.securitySchemes.basicAuth.scheme").value("basic"))
+                .andExpect(jsonPath("$.paths['/api/contas-acesso'].post").exists())
+                .andExpect(jsonPath("$.paths['/api/contas-acesso/me'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/contas-acesso/me/senha'].put").exists());
+
+        mockMvc.perform(get("/v3/api-docs.yaml"))
+                .andExpect(status().isOk());
     }
 }

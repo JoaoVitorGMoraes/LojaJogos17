@@ -12,3 +12,5 @@ databaseChangeLog:
       file: db/changelog/changes/005-adicionar-descricao-jogo.yaml
   - include:
       file: db/changelog/changes/006-pessoas-clientes-vendas.yaml
+  - include:
+      file: db/changelog/changes/007-contas-acesso.yaml
