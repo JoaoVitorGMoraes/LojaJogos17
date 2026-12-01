@@ -9,6 +9,7 @@ public record JogoResponse(
     Long id,
     String codigo,
     String nome,
+    String descricao,
     BigDecimal saldoEstoque,
     BigDecimal valorUnitario,
     BigDecimal estoqueMinimo,

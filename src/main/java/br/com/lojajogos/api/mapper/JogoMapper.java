@@ -16,7 +16,9 @@ public class JogoMapper {
         return new Jogo(
                 request.codigo(),
                 request.nome(),
-                "Sem descrição",
+                request.descricao() == null || request.descricao().isBlank()
+                        ? "Sem descrição"
+                        : request.descricao(),
                 request.saldoEstoque(),
                 request.valorUnitario(),
                 request.estoqueMinimo(),
@@ -31,6 +33,7 @@ public class JogoMapper {
                 jogo.getId(),
                 jogo.getCodigo(),
                 jogo.getNome(),
+                jogo.getDescricao(),
                 jogo.getSaldoEstoque(),
                 jogo.getValorUnitario(),
                 jogo.getEstoqueMinimo(),

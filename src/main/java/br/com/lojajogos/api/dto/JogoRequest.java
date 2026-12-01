@@ -17,6 +17,9 @@ public record JogoRequest(
     @Size(max = 150, message = "Nome deve possuir no máximo 150 caracteres")
     String nome,
 
+    @Size(max = 500, message = "Descrição deve possuir no máximo 500 caracteres")
+    String descricao,
+
     @NotNull(message = "Saldo de estoque é obrigatório")
     @PositiveOrZero(message = "Saldo de estoque não pode ser negativo")
     BigDecimal saldoEstoque,
